@@ -95,6 +95,7 @@ describe('the app', () => {
     const user = await ownTest('500.0', '500.6')
     await user.click(tool().getByLabelText('Colour in the bowl'))
     expect(tool().getByText(/Colour in the bowl means water is leaking from the tank/)).toBeInTheDocument()
+    expect(tool().getByText(/into the bowl\. A small toilet leak can be about 200 gal a day/)).toBeInTheDocument()
   })
 
   it('copies the worked sum as plain text', async () => {

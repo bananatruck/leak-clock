@@ -484,7 +484,7 @@ function Verdict({ t, measured }: { t: Tally; measured: number }) {
       text = `The drips you counted, ${counted} gal a day, account for the ${fixed(measured, 1)} gal a day your meter showed, within what the meter can read. Get them fixed, then run the meter test again to confirm the meter holds still.`
       break
     case 'toilet-likely':
-      text = `Colour in the bowl means water is leaking from the tank into the bowl. ${t.countedGalPerDay > 0 ? `After the ${counted} gal a day of drips you counted, ${remaining} gal a day is left; ` : ''}a small toilet leak can be about 200 gal a day, so the toilet can account for all of it. Tell your landlord, and run the meter test again after the repair.`
+      text = `Colour in the bowl means water is leaking from the tank into the bowl. ${t.countedGalPerDay > 0 ? `After the ${counted} gal a day of drips you counted, ${remaining} gal a day is left; a` : 'A'} small toilet leak can be about 200 gal a day, so the toilet can account for all of it. Tell your landlord, and run the meter test again after the repair.`
       break
     case 'unexplained':
       text = `The drips you counted account for ${counted} of ${fixed(measured, 1)} gal a day, and the bowl stayed clear. The other ${remaining} gal a day is not explained by what you checked. It may be a leak you cannot see. Tell your landlord or the water utility and show them the worked sum.`
