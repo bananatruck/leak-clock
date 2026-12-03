@@ -1,6 +1,6 @@
 # Leak Clock - Devpost text
 
-Demo video: not recorded yet (see `VIDEO_SCRIPT.md`).
+Demo video: https://youtu.be/u2MBoAtHt40
 
 ## Title
 
@@ -110,6 +110,7 @@ The most useful thing a measuring tool can say is sometimes "not enough data yet
 
 React and React DOM (MIT), Motion (MIT), one React Bits component (CountUp, MIT with Commons Clause, used inside the app with its notice kept), and the Space Grotesk, DM Sans and JetBrains Mono fonts (SIL Open Font License 1.1).
 Development tools are listed in the README; full notices are in `THIRD_PARTY_NOTICES.md`.
+The demo video's narration voice is ElevenLabs text-to-speech reading a script written for this project, and its opening image of Rosa (a made-up scenario, not a real person) was made with Higgsfield.
 
 ## Built with
 
