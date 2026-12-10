@@ -48,6 +48,12 @@ export const FIGURES = {
     quote: 'Check your water meter before and after a two-hour period when no water is being used.',
     read: READ_ON,
   },
+  meterChanges: {
+    source: 'epa',
+    // The sentence after the meter test on the same page, read later than the others.
+    quote: 'If the meter changes at all, you probably have a leak.',
+    read: '2026-12-10',
+  },
   dyeTest: {
     source: 'epa',
     quote: 'If any color shows up in the bowl after 10 minutes, you have a leak.',

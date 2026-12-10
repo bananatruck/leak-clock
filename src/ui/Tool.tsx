@@ -303,6 +303,11 @@ export function Statement({
             In {duration(outcome.minutes)} the meter moved {fixed(outcome.delta, decimalsOf(state.step))} {u.short}, which is {outcome.delta === 0 ? 'not even one step' : 'one step'}. A leak could be anywhere from none
             to <span className="data">{atMost(outcome.upperGalPerDay)} gal a day</span> ({atMost(outcome.upperGalPerYear)} gal a year), so the app does not report a number.
           </p>
+          {outcome.delta > 0 ? (
+            <p>
+              The meter did move, and the EPA says: <Quote figure={FIGURES.meterChanges} /> One step can also come from how the dial is read, so a longer wait settles it.
+            </p>
+          ) : null}
           <p>
             To see a smaller leak, wait longer. Over 8 hours, steps of {stepText} report any leak above {fixed(overnight, 1)} gal a day.
           </p>

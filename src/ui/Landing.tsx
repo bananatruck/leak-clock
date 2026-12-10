@@ -103,7 +103,7 @@ export function Facts() {
       <ul className="facts">
         <Fact figure="3 units">Meters that count in gallons, cubic feet or cubic metres, each with its own dial step.</Fact>
         <Fact figure="1 step">A change of one meter step or less is never called a leak. The app says it is too small to show.</Fact>
-        <Fact figure="3 sources">Every reference figure is quoted from the EPA, the USGS or WSSC Water, read {READ_ON_TEXT}.</Fact>
+        <Fact figure="3 sources">Every reference figure is quoted from the EPA, the USGS or WSSC Water, with its link and the date it was read.</Fact>
         <Fact figure="0 servers">No account and no upload. Your readings stay in this browser.</Fact>
       </ul>
     </section>

@@ -145,4 +145,17 @@ describe('the app', () => {
     await user.click(panel.getByRole('button', { name: 'Forget the test from before the repair' }))
     expect(tool().queryByRole('region', { name: /Before and after the repair/ })).toBeNull()
   })
+
+  it('quotes the EPA on a meter that moved one step, but not on one that did not move', async () => {
+    const user = await ownTest('500.0', '500.1')
+    const quote = 'If the meter changes at all, you probably have a leak.'
+    expect(tool().getByText('Too small for this meter to show')).toBeInTheDocument()
+    expect(tool().getByText(new RegExp(quote.replace(/\./g, '\\.')))).toHaveTextContent('read December 10, 2026')
+    expect(tool().getByText(/To see a smaller leak, wait longer/)).toBeInTheDocument()
+    await user.clear(tool().getByLabelText('Second reading'))
+    await user.type(tool().getByLabelText('Second reading'), '500.0')
+    expect(tool().getByText('Too small for this meter to show')).toBeInTheDocument()
+    expect(tool().queryByText(new RegExp(quote.replace(/\./g, '\\.')))).toBeNull()
+    expect(tool().getByText(/To see a smaller leak, wait longer/)).toBeInTheDocument()
+  })
 })
