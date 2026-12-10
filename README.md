@@ -24,10 +24,14 @@ Leak Clock is for that person, standing at the meter with a phone.
    A leak is reported only when even the low end is above zero, that is when the meter moved more than one step.
    Otherwise the app says "too small for this meter to show", gives the most the leak could be (rounded up), and says how much smaller a leak an 8-hour wait would show.
    A reported leak always comes with its range (for the sample, between 4,400 and 5,300 gallons a year).
-4. **What to check next.** The toilet dye test, faucet drip counts and showerhead drip counts, ordered by how much of your measured flow a typical leak of each kind would account for, using published figures (below).
+4. **What to check next.** The toilet dye test, faucet drip counts and showerhead drip counts, in an order that follows published typical leak sizes (below), with a bar on each showing how much of your measured flow a typical leak of that kind would account for.
    You can count drips per minute for each faucet; the app converts them to gallons a day and subtracts them from the leak.
-   A coloured bowl in the dye test is reported as "likely the toilet", never turned into a number.
-5. **Send it to your landlord.** One button copies the worked sum as plain text, to paste into a message.
+   A coloured bowl in the dye test is reported as "likely the toilet", never turned into a number; when more than a small toilet leak's 200 gal a day is left, the verdict says so.
+5. **Before and after the repair.** A leak result offers "Test again after the repair".
+   The app keeps the first test (in the same saved state) and, once the second is done, subtracts the ranges: the reduction is at least the before test's low end minus the after test's high end.
+   It shows a number, rounded down, only when that is above zero; otherwise it says "this meter cannot show a reduction yet".
+   From the sample, one click fills in a labelled sample test after the repair with the meter holding still for 2 hours: at least 3,900 gallons a year less (4,380 - 438 = 3,942).
+6. **Send it to your landlord.** One button copies the worked sum as plain text, with both tests when there are two, to paste into a message.
    Nothing is sent from the page.
 
 The page opens on a short landing page whose hero runs the real result component on the sample readings, then hands over to the app further down the same page (`#app`).
@@ -36,7 +40,8 @@ The page opens on a short landing page whose hero runs the real result component
 
 Leak Clock does not claim savings for anyone.
 What it does is make one person's leak measurable in gallons, with the arithmetic shown, so it can be found, fixed and checked.
-For the sample readings the app shows about 4,800 gallons a year passing the meter that nobody uses; fixing that leak keeps that water in the supply, and running the test again proves it by the meter holding still.
+For the sample readings the app shows about 4,800 gallons a year passing the meter that nobody uses; fixing that leak keeps that water in the supply.
+Running the test again after the repair shows the reduction the meter can support: for the sample, a meter holding still for 2 hours gives at least 3,900 gallons a year less.
 The figure for any real home is the one that person's own readings produce.
 
 ## Reference figures and where they come from
@@ -50,7 +55,7 @@ The reference figures used by the arithmetic were read on 2026-12-02.
 | "If any color shows up in the bowl after 10 minutes, you have a leak." | the dye test instructions | same EPA page |
 | "A leaky faucet that drips at the rate of one drip per second can waste more than 3,000 gallons per year." | faucet reference: 3,000 ÷ 365 = 8.2 gal a day | same EPA page |
 | "A showerhead leaking at 10 drips per minute wastes more than 500 gallons per year." | showerhead reference: 500 ÷ 365 = 1.4 gal a day | same EPA page |
-| "A small toilet leak can waste about 200 gallons each day." | toilet reference: 200 gal a day | WSSC Water, Leaks, https://www.wsscwater.com/leaks |
+| "A small toilet leak can waste about 200 gallons each day." | toilet reference: 200 gal a day | WSSC Water, Save Water and Money - Repair Leaks!, https://www.wsscwater.com/leaks |
 | "One gallon = 15,140 drips" (the page assumes a drip of 1/4 millilitre and says a drip has no scientific definition) | turning your drip count into gallons | USGS Water Science School, Drip calculator, https://water.usgs.gov/edu/activity-drip.html |
 
 ### Context figures (not used in any calculation)
@@ -92,13 +97,13 @@ Checks, the same as CI:
 pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm smoke
 ```
 
-- `pnpm test` runs 62 Vitest tests in 4 files: parsing readings, the meter test and its resolution rule in all three units, the worked sum, cost, rounding, the check ranking and drip tally, the state and its saved copy, the hero walkthrough frames, and the whole app with Testing Library.
-- `pnpm smoke` drives the production build in Chromium at 1440 and 390 pixels wide and once with reduced motion: 44 checks, including a walkthrough window that keeps one height through its loop, pausing it from the keyboard, cumulative layout shift under 0.05, the skip link as first tab stop, a real clock run, a one-step change refused, a full result, the drip and dye verdicts, visible keyboard focus, no horizontal scrolling and no page errors.
+- `pnpm test` runs 86 Vitest tests in 6 files: parsing readings, the meter test and its resolution rule in all three units, the worked sum, cost, rounding, the check order, drip tally and verdicts, the before and after comparison, the context figures (and that no arithmetic module uses them), the state and its saved copy, the hero walkthrough frames, and the whole app with Testing Library.
+- `pnpm smoke` drives the production build in Chromium at 1440 and 390 pixels wide and once with reduced motion: 63 checks, including a walkthrough window that keeps one height through its loop, pausing it from the keyboard, cumulative layout shift under 0.05, the skip link as first tab stop, the labelled context block, the sample before and after reached from the keyboard, a real clock run, a one-step change refused, a full result, the drip and dye verdicts, a re-test of the user's own leak, visible keyboard focus, no horizontal scrolling and no page errors.
   Pass a folder to keep its screenshots: `pnpm smoke ./shots`.
   Set `CHROMIUM_PATH` if Chromium is not found.
 - `node scripts/shots.ts ./shots` saves full-page screenshots of the landing page at both widths.
 
-The production JavaScript is 108,915 bytes gzipped (`pnpm build && gzip -c dist/assets/*.js | wc -c`), most of it React and the animation library.
+The production JavaScript is 111,017 bytes gzipped (`pnpm build && gzip -c dist/assets/*.js | wc -c`), most of it React and the animation library.
 
 ## Design
 
@@ -116,6 +121,7 @@ The one orchestrated motion is the yearly figure rolling into place like a meter
 - **One rate.** Tiered rates, sewer charges and fixed fees are not modelled; the default rate is a sample.
 - **Drip sizes vary.** The EPA's 3,000 gallons a year at one drip a second and the USGS's quarter-millilitre drip (about 2,100 gallons a year at one drip a second) do not agree; the app uses the USGS conversion for your own count and says so, and uses the EPA figure only to order the checks.
 - **The check order uses typical figures.** A faucet dripping faster than once a second can waste more than the reference says; the order is a starting point, not a diagnosis.
+- **A before and after comparison is only as fine as the two tests.** A short test after the repair often cannot show a reduction, and the app says so rather than give a number.
 - **No dark theme.** The page is light only.
 - **Saved only in this browser.** The test is kept in `localStorage` on this device so the clock survives closing the page; clearing site data clears it.
 

@@ -23,7 +23,7 @@ export const SOURCES: Record<Source['id'], Source> = {
   wssc: {
     id: 'wssc',
     publisher: 'WSSC Water (Maryland water utility)',
-    title: 'Leaks',
+    title: 'Save Water and Money - Repair Leaks!',
     url: 'https://www.wsscwater.com/leaks',
   },
   usgs: {
