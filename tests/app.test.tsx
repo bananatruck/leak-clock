@@ -73,7 +73,7 @@ describe('the app', () => {
     expect(options.map((o) => o.textContent)).toEqual(['0.0001 m³', '0.001 m³', '0.01 m³'])
   })
 
-  it('ranks the toilet first and shows each figure with its source and the date read', () => {
+  it('lists the checks largest published typical leak first, each figure with its source and the date read', () => {
     render(<App />)
     const checks = tool().getAllByRole('listitem').filter((li) => li.classList.contains('check'))
     expect(checks.map((c) => c.querySelector('h4')!.textContent)).toEqual(['Toilet dye test', 'Faucet drip count', 'Showerhead drip count'])

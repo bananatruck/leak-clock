@@ -97,13 +97,13 @@ Checks, the same as CI:
 pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm smoke
 ```
 
-- `pnpm test` runs 86 Vitest tests in 6 files: parsing readings, the meter test and its resolution rule in all three units, the worked sum, cost, rounding, the check order, drip tally and verdicts, the before and after comparison, the context figures (and that no arithmetic module uses them), the state and its saved copy, the hero walkthrough frames, and the whole app with Testing Library.
+- `pnpm test` runs 87 Vitest tests in 6 files: parsing readings, the meter test and its resolution rule in all three units, the worked sum, cost, rounding, the check order, drip tally and verdicts, the before and after comparison, the context figures (and that no arithmetic module uses them), the state and its saved copy, the hero walkthrough frames, and the whole app with Testing Library.
 - `pnpm smoke` drives the production build in Chromium at 1440 and 390 pixels wide and once with reduced motion: 63 checks, including a walkthrough window that keeps one height through its loop, pausing it from the keyboard, cumulative layout shift under 0.05, the skip link as first tab stop, the labelled context block, the sample before and after reached from the keyboard, a real clock run, a one-step change refused, a full result, the drip and dye verdicts, a re-test of the user's own leak, visible keyboard focus, no horizontal scrolling and no page errors.
   Pass a folder to keep its screenshots: `pnpm smoke ./shots`.
   Set `CHROMIUM_PATH` if Chromium is not found.
 - `node scripts/shots.ts ./shots` saves full-page screenshots of the landing page at both widths.
 
-The production JavaScript is 111,017 bytes gzipped (`pnpm build && gzip -c dist/assets/*.js | wc -c`), most of it React and the animation library.
+The production JavaScript is 111,034 bytes gzipped (`pnpm build && gzip -c dist/assets/*.js | wc -c`), most of it React and the animation library.
 
 ## Design
 

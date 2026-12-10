@@ -80,7 +80,7 @@ For scale only, from the EPA, and not a claim about this app: "Overall, drinking
 - All arithmetic lives in small pure modules (`src/core/`): reading parser, units, the meter test with its resolution rule, rate, checks and drip tally, the before and after comparison, and the worked sum.
 - One React Bits component (CountUp, in roll mode) rolls the yearly figure into place like a meter wheel once typing pauses; it is off under reduced motion.
 - Self-hosted fonts: Space Grotesk, DM Sans and JetBrains Mono.
-- Tests: 86 Vitest tests in 6 files (`pnpm test`) and a 63-check browser smoke test of the production build at 1440 and 390 pixels wide plus a reduced-motion pass (`pnpm build && pnpm smoke`).
+- Tests: 87 Vitest tests in 6 files (`pnpm test`) and a 63-check browser smoke test of the production build at 1440 and 390 pixels wide plus a reduced-motion pass (`pnpm build && pnpm smoke`).
   GitHub Actions runs lint, type-check, tests, build and the smoke test on every push, and again before each deploy to GitHub Pages.
 - Public reference pages: U.S. EPA WaterSense "Fix a Leak Week", WSSC Water "Save Water and Money - Repair Leaks!", USGS Water Science School drip calculator.
 - Third-party software: React and React DOM (MIT), Motion (MIT), one React Bits component (CountUp, MIT with Commons Clause, used inside the app with its notice kept), and the three fonts (SIL Open Font License 1.1).

@@ -400,7 +400,8 @@ function NextChecks({ state, dispatch, outcome }: { state: State; dispatch: (a: 
     <section className="next" aria-labelledby="next-heading">
       <h3 id="next-heading" className="statement-title">What to check next</h3>
       <p className="hint">
-        In order of how much of your {fixed(outcome.galPerDay, 1)} gal a day each kind of leak would account for, using the published figure for it. A figure is a typical size, not a limit.
+        In the order of their published typical leak sizes, largest first. Each bar shows how much of your {fixed(outcome.galPerDay, 1)} gal a day a typical leak of that kind would account for. A
+        figure is a typical size, not a limit.
       </p>
       <ol className="checks">
         {ranked.map((c) => (

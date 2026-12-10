@@ -151,7 +151,7 @@ export function HowItWorks() {
     ['Use no water', 'Two hours, or overnight. The clock keeps time.'],
     ['Read it again', 'Type the new number.'],
     ['Do the sum', 'Difference ÷ time waited × 365 days.'],
-    ['Check in order', 'Toilet, faucets, showerhead, by how much each could explain.'],
+    ['Check in order', 'Toilet, faucets, showerhead: largest published typical leak first.'],
   ]
   return (
     <section className="band" id="how" aria-labelledby="how-heading">
@@ -211,8 +211,11 @@ export function Proofs() {
       </div>
       <div className="proof">
         <div className="proof-copy">
-          <h3 className="proof-title">The next check, in order</h3>
-          <p>Each check is ranked by how much of your measured flow a typical leak of that kind would explain, using published figures you can click through to.</p>
+          <h3 className="proof-title">The checks, with each one’s share</h3>
+          <p>
+            The checks follow the order of their published typical leak sizes, largest first. Each bar shows how much of your measured flow a typical leak of that kind would account for, and every
+            figure links to its source.
+          </p>
           <p className="proof-note">A leak of {fixed(sampleDay, 1)} gallons a day.</p>
         </div>
         <div className="proof-shot">
@@ -253,7 +256,7 @@ export function WorkedExample() {
           <li>
             Leak Clock shows the sum: 1.1 gallons in 2 hours is <span className="accent-ink">{fixed(sampleDay, 1)} gallons a day</span>, about <span className="accent-ink">{about(sampleYear)} gallons a year</span>.
           </li>
-          <li>The toilet comes first in the checks. She drops food colouring in the tank, and after 10 minutes the bowl has turned blue.</li>
+          <li>The checks start with the toilet, whose published typical leak is the largest of the three. She drops food colouring in the tank, and after 10 minutes the bowl has turned blue.</li>
           <li>She copies the worked sum into a message to her landlord. After the repair she runs the test again to see the meter hold still.</li>
         </ol>
         <p className="example-note">Rosa is made up. Her readings are the app’s sample readings, and the arithmetic is what the app does with them.</p>

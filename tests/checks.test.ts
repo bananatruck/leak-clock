@@ -30,6 +30,9 @@ describe('rankChecks', () => {
     expect(r[0]!.share).toBe(1)
     expect(r[1]!.share).toBeCloseTo(8.219 / 13.2, 3)
   })
+  it('never moves a check out of the order of published typical sizes, whatever the flow', () => {
+    for (const flow of [0, 0.5, 1.4, 5, 8.2, 13.2, 150, 200, 1200, 1e6]) expect(rankChecks(flow).map((c) => c.id)).toEqual(['toilet', 'faucet', 'showerhead'])
+  })
   it('keeps the listed order when every check could account for a tiny leak', () => {
     expect(rankChecks(1).map((c) => c.id)).toEqual(['toilet', 'faucet', 'showerhead'])
     expect(rankChecks(1).every((c) => c.share === 1)).toBe(true)

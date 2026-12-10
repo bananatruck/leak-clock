@@ -1,6 +1,8 @@
-// What to check next, ordered by how much of the measured flow each kind of leak would account for,
+// What to check next, with the share of the measured flow each kind of leak would account for,
 // using the cited reference figure for that kind of leak. A reference is a scale, not a ceiling:
 // a faucet dripping faster than once a second wastes more than the figure says.
+// Because the shares are capped at the measured flow and the references are listed largest first,
+// sorting by share never changes the listed order: the order is that of the published typical sizes.
 
 import { fixed } from './format.ts'
 import { DAYS_PER_YEAR, MINUTES_PER_DAY } from './meterTest.ts'
