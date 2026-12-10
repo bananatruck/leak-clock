@@ -119,4 +119,30 @@ describe('the app', () => {
     render(<App />)
     expect(tool().getByLabelText('First reading')).toHaveValue('500.0')
   })
+
+  it('shows the sample before and after the repair in one click, labelled as a sample', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(tool().getByRole('button', { name: 'Test again after the repair' }))
+    const panel = within(tool().getByRole('region', { name: /Before and after the repair/ }))
+    expect(panel.getByText('sample')).toBeInTheDocument()
+    expect(panel.getByText(/Both tests are made up/)).toBeInTheDocument()
+    expect(panel.getByText('3,900')).toBeInTheDocument()
+    expect(panel.getByText(/4,380 − 438 = 3,942 gal a year/)).toBeInTheDocument()
+    expect(tool().getByRole('heading', { name: 'Result after the repair, sample readings' })).toBeInTheDocument()
+    await vi.waitFor(() => expect(document.activeElement).toHaveAttribute('id', 'compare-heading'))
+  })
+
+  it('gives no number when the meter cannot show a reduction', async () => {
+    const user = await ownTest('100.0', '100.2') // two steps
+    await user.click(tool().getByRole('button', { name: 'Test again after the repair' }))
+    expect(tool().getByRole('heading', { name: 'Your meter test after the repair' })).toBeInTheDocument()
+    await user.type(tool().getByLabelText('First reading'), '200.0')
+    await user.type(tool().getByLabelText('Second reading'), '200.1') // one step
+    const panel = within(tool().getByRole('region', { name: /Before and after the repair/ }))
+    expect(panel.getByText('This meter cannot show a reduction yet')).toBeInTheDocument()
+    expect(panel.queryByText(/At least/)).toBeNull()
+    await user.click(panel.getByRole('button', { name: 'Forget the test from before the repair' }))
+    expect(tool().queryByRole('region', { name: /Before and after the repair/ })).toBeNull()
+  })
 })

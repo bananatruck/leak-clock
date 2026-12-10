@@ -27,6 +27,16 @@ export function atMost(n: number): string {
   return fixed(Math.ceil(n * 10 - 1e-9) / 10, 1)
 }
 
+/** Rounds down, at the precision of `about`: for a lower bound, which must not be overstated. */
+export function atLeast(n: number): string {
+  if (n >= 100) {
+    const mag = 10 ** (Math.floor(Math.log10(n)) - 1)
+    return fixed(Math.floor(n / mag + 1e-9) * mag, 0)
+  }
+  if (n >= 10) return fixed(Math.floor(n + 1e-9), 0)
+  return fixed(Math.floor(n * 10 + 1e-9) / 10, 1)
+}
+
 /** The same rounding as `about`, as a number, for the animated figure. */
 export function aboutValue(n: number): number {
   return Number(about(n).replace(/,/g, ''))

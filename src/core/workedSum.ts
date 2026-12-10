@@ -1,5 +1,6 @@
 // The arithmetic on screen, row by row, so the reader can redo it with a pencil.
 
+import { compare, comparisonText, yearRange } from './compare.ts'
 import { DAYS_PER_YEAR, MINUTES_PER_DAY, type Outcome } from './meterTest.ts'
 import { GALLONS_PER_RATE_UNIT, yearlyCost, type RateUnit } from './rate.ts'
 import { about, atMost, duration, fixed, minutesText, money } from './format.ts'
@@ -54,19 +55,45 @@ export function workedSum(o: Outcome, rate: Rate): Row[] {
   return rows
 }
 
-/** The worked sum as plain text, for pasting into a message to a landlord or the utility. */
-export function workedSumText(o: Outcome, rate: Rate, rateIsSample: boolean, sample: boolean): string {
+/**
+ * The worked sum as plain text, for pasting into a message to a landlord or the utility.
+ * With a `before` leak test, both tests are written out, before first, and then the comparison.
+ */
+export function workedSumText(o: Outcome, rate: Rate, rateIsSample: boolean, sample: boolean, before?: Outcome): string {
   const rows = workedSum(o, rate)
   if (rows.length === 0) return ''
-  const lines = [sample ? 'Leak Clock meter test (sample readings, not a real test)' : 'Leak Clock meter test, two readings with no water running']
-  for (const r of rows) lines.push(`${r.op ? r.op + ' ' : ''}${r.value}${r.unit ? ' ' + r.unit : ''}  ${r.note}`.trim())
+  const both = before?.kind === 'leak'
+  const lines = [
+    both
+      ? sample
+        ? 'Leak Clock meter tests before and after the repair (sample readings, not a real test)'
+        : 'Leak Clock meter tests before and after the repair, two readings each with no water running'
+      : sample
+        ? 'Leak Clock meter test (sample readings, not a real test)'
+        : 'Leak Clock meter test, two readings with no water running',
+  ]
+  if (both) {
+    lines.push('', 'Before the repair')
+    testLines(lines, before, rate)
+    lines.push('', 'After the repair')
+  }
+  testLines(lines, o, rate)
+  if (both) {
+    const after = yearRange(o)
+    if (after) lines.push('', comparisonText(compare(yearRange(before)!, after)))
+  }
+  const priced = rate.price !== undefined && (o.kind === 'leak' || both)
+  if (rateIsSample && priced) lines.push('The rate is a sample, not a real tariff.')
+  return lines.join('\n')
+}
+
+function testLines(lines: string[], o: Outcome, rate: Rate): void {
+  for (const r of workedSum(o, rate)) lines.push(`${r.op ? r.op + ' ' : ''}${r.value}${r.unit ? ' ' + r.unit : ''}  ${r.note}`.trim())
   if (o.kind === 'leak') {
     lines.push(`Meter step ${fixed(o.step, decimalsOf(o.step))} ${UNIT_NAME[o.unit].short}: between ${about(o.lowGalPerYear)} and ${about(o.highGalPerYear)} gallons a year.`)
   } else if (o.kind === 'unresolved') {
     lines.push(`Too small for this meter to show in ${duration(o.minutes)}: at most ${atMost(o.upperGalPerDay)} gallons a day.`)
   }
-  if (rateIsSample && o.kind === 'leak' && rate.price !== undefined) lines.push('The rate is a sample, not a real tariff.')
-  return lines.join('\n')
 }
 
 export { GALLONS_PER_RATE_UNIT }

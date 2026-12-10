@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { load, reduce, SAMPLE, STORAGE_KEY } from '../src/ui/state.ts'
+import { load, reduce, SAMPLE, SAMPLE_AFTER, STORAGE_KEY } from '../src/ui/state.ts'
 import { frameAt, LOOP_MS } from '../src/ui/HeroDemo.tsx'
 import { parseNumber } from '../src/core/parse.ts'
 
@@ -53,6 +53,51 @@ describe('load', () => {
   })
   it('uses a versioned key', () => {
     expect(STORAGE_KEY).toBe('leak-clock:v1')
+  })
+})
+
+describe('the test before the repair', () => {
+  it('keeps a leak result and clears the readings for the test after', () => {
+    const own = { ...reduce(SAMPLE, { type: 'start-own' }), first: '500.0', second: '500.6' }
+    const s = reduce(own, { type: 'retest' })
+    expect(s.before).toEqual({ unit: 'gal', step: 0.1, first: '500.0', second: '500.6', minutes: 120 })
+    expect(s).toMatchObject({ sample: false, first: '', second: '', drips: [], dye: 'not-done' })
+  })
+  it('fills the sample test after the repair with sample readings, still labelled as the sample', () => {
+    const s = reduce(SAMPLE, { type: 'retest' })
+    expect(s).toMatchObject({ sample: true, first: SAMPLE_AFTER.first, second: SAMPLE_AFTER.second, minutes: SAMPLE_AFTER.minutes })
+    expect(s.before).toMatchObject({ first: SAMPLE.first, second: SAMPLE.second })
+  })
+  it('refuses to keep a result that is not a leak', () => {
+    const s = { ...reduce(SAMPLE, { type: 'start-own' }), first: '500.0', second: '500.1' }
+    expect(reduce(s, { type: 'retest' })).toBe(s)
+  })
+  it('is forgotten on request and when starting my own test', () => {
+    const s = reduce(SAMPLE, { type: 'retest' })
+    expect(reduce(s, { type: 'before-clear' }).before).toBeNull()
+    expect(reduce(s, { type: 'start-own' }).before).toBeNull()
+  })
+  it('survives saving and loading under the same key', () => {
+    const s = reduce({ ...reduce(SAMPLE, { type: 'start-own' }), first: '500.0', second: '500.6' }, { type: 'retest' })
+    expect(load(JSON.stringify(s))).toEqual(s)
+    expect(STORAGE_KEY).toBe('leak-clock:v1')
+  })
+  it('drops a malformed saved snapshot and keeps the rest', () => {
+    const base = { ...reduce(SAMPLE, { type: 'start-own' }), first: '7.5' }
+    const bad: unknown[] = [
+      'yes',
+      { unit: 'litres', step: 0.1, first: '1', second: '2', minutes: 120 },
+      { unit: 'gal', step: 3, first: '1', second: '2', minutes: 120 },
+      { unit: 'gal', step: 0.1, first: 1, second: '2', minutes: 120 },
+      { unit: 'gal', step: 0.1, first: '1', second: '2', minutes: 0 },
+      { unit: 'gal', step: 0.1, first: '1.0', second: '1.1', minutes: 120 }, // one step: not a leak
+    ]
+    for (const before of bad) {
+      const s = load(JSON.stringify({ ...base, before }))
+      expect(s.before).toBeNull()
+      expect(s.first).toBe('7.5')
+    }
+    expect(load(JSON.stringify({ ...base, before: undefined })).before).toBeNull()
   })
 })
 

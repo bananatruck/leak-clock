@@ -71,6 +71,26 @@ async function scenario(browser: Browser, url: string, width: number, height: nu
   await app.scrollIntoViewIfNeeded()
   await shot(page, `app-sample-${width}`)
 
+  // Before and after the repair, from the sample, driven from the keyboard.
+  const retest = app.getByRole('button', { name: 'Test again after the repair' })
+  await retest.focus()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Shift+Tab')
+  const retestOutline = await app.locator('.retest .btn:focus-visible').evaluate((el) => getComputedStyle(el).outlineStyle).catch(() => 'none')
+  check(retestOutline === 'solid', `${width}px: the re-test button is reached from the keyboard and shows a solid focus outline`)
+  await page.keyboard.press('Enter')
+  const compare = app.locator('.compare')
+  await compare.waitFor()
+  await page.waitForFunction(() => document.activeElement?.id === 'compare-heading', undefined, { timeout: 2000 }).catch(() => undefined)
+  check((await page.evaluate(() => document.activeElement?.id)) === 'compare-heading', `${width}px: after the re-test button, focus moves to the before and after panel`)
+  const compareText = (await compare.innerText()).replace(/\s+/g, ' ')
+  check(compareText.includes('At least 3,900'), `${width}px: the sample before and after shows at least 3,900 gallons a year less`)
+  check(compareText.includes('4,380 − 438 = 3,942'), `${width}px: the comparison shows its subtraction`)
+  check((await compare.locator('.tag').innerText()).trim() === 'sample' && compareText.includes('Sample readings.'), `${width}px: the sample before and after is labelled as a sample`)
+  const compareOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  check(compareOverflow <= 0, `${width}px: the before and after panel causes no horizontal scrolling`)
+  await compare.screenshot({ path: join(outDir, `app-compare-${width}.png`) })
+
   await app.getByRole('button', { name: 'Start my own test' }).click()
   check((await app.locator('.sample-note').count()) === 0, `${width}px: starting my own test removes the sample label`)
   await app.getByLabel('First reading').fill('500.0')
@@ -102,6 +122,17 @@ async function scenario(browser: Browser, url: string, width: number, height: nu
   check((await app.locator('.verdict-box').innerText()).includes('Colour in the bowl means'), `${width}px: a coloured bowl points at the toilet`)
   await app.locator('.next').screenshot({ path: join(outDir, `app-checks-${width}.png`) })
 
+  // The user's own test after the repair: 0.6 gal in 2 h before, the meter holding still for 2 h after.
+  await app.getByRole('button', { name: 'Test again after the repair' }).click()
+  await app.getByLabel('First reading').fill('612.4')
+  await app.getByLabel('Second reading').fill('612.4')
+  check(
+    (await app.locator('.compare').innerText()).replace(/\s+/g, ' ').includes('At least 1,700'),
+    `${width}px: a still meter after a 2,628 gallon a year leak shows at least 1,700 gallons a year less`,
+  )
+  await app.getByRole('button', { name: 'Forget the test from before the repair' }).click()
+  check((await app.locator('.compare').count()) === 0, `${width}px: the test from before the repair can be forgotten`)
+
   // Visible focus on a segmented radio, reached from the keyboard.
   await app.getByLabel('Smallest step you can read').focus()
   await page.keyboard.press('Shift+Tab')
@@ -120,6 +151,9 @@ async function reducedMotion(browser: Browser, url: string): Promise<void> {
   await page.locator('.window').waitFor()
   check((await page.getByRole('button', { name: /walkthrough/ }).count()) === 0, 'reduced motion: the walkthrough is a still with no pause control')
   check((await page.locator('.window .headline').innerText()).replace(/\s+/g, ' ').includes('4,800'), 'reduced motion: the yearly figure is shown at once')
+  const app = page.locator('#app')
+  await app.getByRole('button', { name: 'Test again after the repair' }).click()
+  check((await app.locator('.compare .headline').innerText()).replace(/\s+/g, ' ').includes('At least 3,900'), 'reduced motion: the before and after figure is shown at once')
   await shot(page, 'reduced-motion-390')
   await page.close()
 }

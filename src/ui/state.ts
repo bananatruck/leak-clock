@@ -1,6 +1,7 @@
 // App state, its reducer, and saving it on the phone so a test can run overnight with the page closed.
 
 import { DRIP_PLACES, type Drip, type DripPlace, type DyeResult } from '../core/checks.ts'
+import { evaluate } from '../core/meterTest.ts'
 import { isRateUnit, SAMPLE_RATE, type RateUnit } from '../core/rate.ts'
 import { SUGGESTED_MINUTES } from '../core/sources.ts'
 import { DEFAULT_STEP, isMeterUnit, STEPS, type MeterUnit } from '../core/units.ts'
@@ -20,6 +21,17 @@ export interface State {
   rateIsSample: boolean
   drips: Drip[]
   dye: DyeResult
+  /** The leak test from before the repair, kept to compare with the test after it, or null. */
+  before: Before | null
+}
+
+/** A finished meter test that showed a leak, as typed. */
+export interface Before {
+  unit: MeterUnit
+  step: number
+  first: string
+  second: string
+  minutes: number
 }
 
 export const SAMPLE: State = {
@@ -35,7 +47,14 @@ export const SAMPLE: State = {
   rateIsSample: true,
   drips: [],
   dye: 'not-done',
+  before: null,
 }
+
+/**
+ * Made-up readings for the test after the repair, shown only from the sample and labelled as a sample:
+ * the meter does not move in 2 hours with no water running.
+ */
+export const SAMPLE_AFTER = { first: '18,431.7', second: '18,431.7', minutes: SUGGESTED_MINUTES }
 
 export type Action =
   | { type: 'start-own' }
@@ -52,6 +71,8 @@ export type Action =
   | { type: 'drip-set'; index: number; dripsPerMinute: number }
   | { type: 'drip-remove'; index: number }
   | { type: 'dye'; dye: DyeResult }
+  | { type: 'retest' }
+  | { type: 'before-clear' }
 
 export function elapsedMinutes(startedAt: number, now: number): number {
   return Math.max(0, (now - startedAt) / 60000)
@@ -65,7 +86,7 @@ function stoppedMinutes(startedAt: number, now: number): number {
 export function reduce(s: State, a: Action): State {
   switch (a.type) {
     case 'start-own':
-      return { ...s, sample: false, first: '', second: '', minutes: SUGGESTED_MINUTES, clockStartedAt: null, drips: [], dye: 'not-done' }
+      return { ...s, sample: false, first: '', second: '', minutes: SUGGESTED_MINUTES, clockStartedAt: null, drips: [], dye: 'not-done', before: null }
     case 'unit':
       return { ...s, unit: a.unit, step: DEFAULT_STEP[a.unit] }
     case 'step':
@@ -96,7 +117,28 @@ export function reduce(s: State, a: Action): State {
       return { ...s, drips: s.drips.filter((_, i) => i !== a.index) }
     case 'dye':
       return { ...s, dye: a.dye }
+    case 'retest': {
+      // Keep the leak result as "before" and clear the readings for the test after the repair.
+      // From the sample, the test after is filled with sample readings so the comparison shows at once.
+      if (s.clockStartedAt !== null) return s
+      const before: Before = { unit: s.unit, step: s.step, first: s.first, second: s.second, minutes: s.minutes }
+      if (evaluate(before).kind !== 'leak') return s
+      const after = s.sample ? SAMPLE_AFTER : { first: '', second: '', minutes: SUGGESTED_MINUTES }
+      return { ...s, ...after, clockStartedAt: null, drips: [], dye: 'not-done', before }
+    }
+    case 'before-clear':
+      return { ...s, before: null }
   }
+}
+
+/** Accepts a saved "before" test only if it is well formed and still shows a leak; otherwise drops it. */
+function loadBefore(v: unknown): Before | null {
+  if (typeof v !== 'object' || v === null) return null
+  const b = v as Partial<Record<keyof Before, unknown>>
+  if (!isMeterUnit(b.unit) || typeof b.step !== 'number' || !STEPS[b.unit].includes(b.step)) return null
+  if (typeof b.first !== 'string' || typeof b.second !== 'string' || typeof b.minutes !== 'number' || !(b.minutes > 0)) return null
+  const before: Before = { unit: b.unit, step: b.step, first: b.first.slice(0, 20), second: b.second.slice(0, 20), minutes: b.minutes }
+  return evaluate(before).kind === 'leak' ? before : null
 }
 
 export const STORAGE_KEY = 'leak-clock:v1'
@@ -129,6 +171,7 @@ export function load(raw: string | null): State {
       rateIsSample: v.rateIsSample !== false,
       drips,
       dye: v.dye === 'colour' || v.dye === 'clear' ? v.dye : 'not-done',
+      before: loadBefore(v.before),
     }
   } catch {
     return SAMPLE

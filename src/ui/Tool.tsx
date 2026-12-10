@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useState, type ReactNode } from 'react'
 import { DRIP_PLACES, dripsToGalPerDay, rankChecks, tally, verdictText, type CheckId, type DripPlace, type DyeResult, type RankedCheck, type Tally } from '../core/checks.ts'
-import { about, atMost, duration, fixed, money } from '../core/format.ts'
+import { compare, yearRange } from '../core/compare.ts'
+import { about, atLeast, atMost, duration, fixed, money } from '../core/format.ts'
 import { evaluate, perDay, type Outcome } from '../core/meterTest.ts'
 import { parseNumber } from '../core/parse.ts'
 import { RATE_UNIT_NAME, RATE_UNITS, yearlyCost, type RateUnit } from '../core/rate.ts'
@@ -80,7 +81,9 @@ export function Tool() {
       <div className="tool-grid">
         <TestForm state={state} dispatch={dispatch} minutes={minutes} outcome={outcome} />
         <div className="results">
+          {state.before !== null ? <Compare state={state} dispatch={dispatch} outcome={outcome} /> : null}
           <Statement state={state} outcome={outcome} price={price} minutes={minutes} headingId="result" />
+          {outcome.kind === 'leak' && state.before === null && !running ? <Retest sample={state.sample} dispatch={dispatch} /> : null}
           {outcome.kind === 'leak' ? <NextChecks state={state} dispatch={dispatch} outcome={outcome} /> : null}
           {outcome.kind === 'leak' || outcome.kind === 'unresolved' ? <CopySum state={state} outcome={outcome} price={price} /> : null}
         </div>
@@ -106,7 +109,8 @@ function TestForm({ state, dispatch, minutes, outcome }: FormProps) {
   const m = Math.round(minutes) % 60
   return (
     <section className="test" aria-labelledby="test-heading">
-      <h3 id="test-heading" className="statement-title">Your meter test</h3>
+      <h3 id="test-heading" className="statement-title">{state.before !== null ? 'Your meter test after the repair' : 'Your meter test'}</h3>
+      {state.before !== null ? <p className="hint">The test from before the repair is kept for the comparison. Read the meter the same way as before.</p> : null}
 
       <fieldset className="units">
         <legend>Your meter counts in</legend>
@@ -330,7 +334,7 @@ export function Statement({
   return (
     <section className="statement" aria-labelledby={headingId}>
       <h3 id={headingId} className="statement-title">
-        {state.sample ? 'Result for the sample readings' : 'Your result'}
+        {state.before !== null ? (state.sample ? 'Result after the repair, sample readings' : 'Your result after the repair') : state.sample ? 'Result for the sample readings' : 'Your result'}
       </h3>
       {body}
       {announce ? (
@@ -484,9 +488,112 @@ function Verdict({ t, measured }: { t: Tally; measured: number }) {
   )
 }
 
+function focusSoon(id: string): void {
+  // After the click has re-rendered the panel, so keyboard and screen reader users land on what changed.
+  setTimeout(() => document.getElementById(id)?.focus(), 0)
+}
+
+function Retest({ sample, dispatch }: { sample: boolean; dispatch: (a: Action) => void }) {
+  return (
+    <section className="retest" aria-labelledby="retest-heading">
+      <h3 id="retest-heading" className="statement-title">
+        After the repair
+      </h3>
+      <p className="hint">
+        {sample
+          ? 'Once a leak is fixed, the same test shows how much less the meter counts. With the sample, the test after the repair is filled in with sample readings: the meter does not move in 2 hours.'
+          : 'Once the leak is fixed, run the same test again. Leak Clock keeps this result and shows how much less the meter counts.'}
+      </p>
+      <button
+        type="button"
+        className="btn btn-accent"
+        onClick={() => {
+          dispatch({ type: 'retest' })
+          focusSoon('compare-heading')
+        }}
+      >
+        Test again after the repair
+      </button>
+    </section>
+  )
+}
+
+function Compare({ state, dispatch, outcome }: { state: State; dispatch: (a: Action) => void; outcome: Outcome }) {
+  const beforeOutcome = evaluate(state.before!)
+  const before = yearRange(beforeOutcome)
+  if (beforeOutcome.kind !== 'leak' || before === undefined) return null
+  const after = yearRange(outcome)
+  const c = after !== undefined ? compare(before, after) : undefined
+  return (
+    <section className="compare" aria-labelledby="compare-heading">
+      <h3 id="compare-heading" className="statement-title" tabIndex={-1}>
+        Before and after the repair {state.sample ? <span className="tag">sample</span> : null}
+      </h3>
+      {state.sample ? (
+        <p className="sample-line">
+          <strong>Sample readings.</strong> Both tests are made up to show the comparison. The test after the repair has the meter not moving in 2 hours.
+        </p>
+      ) : null}
+      <dl className="compare-tests">
+        <div>
+          <dt>Before</dt>
+          <dd>
+            between <span className="data">{fixed(before.lowGalPerYear, 0)}</span> and <span className="data">{fixed(before.highGalPerYear, 0)}</span> gal a year
+          </dd>
+        </div>
+        <div>
+          <dt>After</dt>
+          <dd>
+            {after === undefined ? (
+              'not finished yet'
+            ) : outcome.kind === 'leak' ? (
+              <>
+                between <span className="data">{fixed(after.lowGalPerYear, 0)}</span> and <span className="data">{fixed(after.highGalPerYear, 0)}</span> gal a year
+              </>
+            ) : (
+              <>
+                at most <span className="data">{fixed(after.highGalPerYear, 0)}</span> gal a year
+              </>
+            )}
+          </dd>
+        </div>
+      </dl>
+      {c === undefined ? (
+        <p className="lead">Read the meter again with no water running. The comparison appears when the test after the repair is finished.</p>
+      ) : c.kind === 'reduction' ? (
+        <>
+          <p className="headline">
+            <span className="about">At least</span> <span className="yearly-figure">{atLeast(c.lowGalPerYear)}</span>
+            <span className="headline-unit">gallons a year less through the meter</span>
+          </p>
+          <p className="range">
+            The least the leak could have been before, minus the most it could be after: {fixed(before.lowGalPerYear, 0)} − {fixed(c.after.highGalPerYear, 0)} = {fixed(c.lowGalPerYear, 0)} gal a year,
+            rounded down. At most {fixed(c.highGalPerYear, 0)}.
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="verdict">This meter cannot show a reduction yet</p>
+          <p className="lead">
+            Before the repair the leak could be as low as {fixed(before.lowGalPerYear, 0)} gal a year, and after it as high as {fixed(c.after.highGalPerYear, 0)}, so these readings do not show
+            that less water passes. A longer wait on the test after the repair lets the meter show a smaller leak.
+          </p>
+        </>
+      )}
+      <p className="visually-hidden" aria-live="polite">
+        {c === undefined ? '' : c.kind === 'reduction' ? `At least ${atLeast(c.lowGalPerYear)} gallons a year less through the meter.` : 'This meter cannot show a reduction yet.'}
+      </p>
+      <button type="button" className="link-button compare-clear" onClick={() => dispatch({ type: 'before-clear' })}>
+        Forget the test from before the repair
+      </button>
+    </section>
+  )
+}
+
 function CopySum({ state, outcome, price }: { state: State; outcome: Outcome; price: number | undefined }) {
   const [status, setStatus] = useState('')
-  const text = workedSumText(outcome, { price, unit: state.rateUnit }, state.rateIsSample, state.sample)
+  const before = state.before !== null ? evaluate(state.before) : undefined
+  const text = workedSumText(outcome, { price, unit: state.rateUnit }, state.rateIsSample, state.sample, before)
   return (
     <section className="copy" aria-labelledby="copy-heading">
       <h3 id="copy-heading" className="statement-title">Send it to your landlord</h3>
