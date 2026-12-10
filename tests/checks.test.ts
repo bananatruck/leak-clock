@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CHECKS, dripsToGalPerDay, rankChecks, tally } from '../src/core/checks.ts'
+import { CHECKS, dripsToGalPerDay, rankChecks, tally, verdictText } from '../src/core/checks.ts'
 import { FIGURES, READ_ON, SOURCES } from '../src/core/sources.ts'
 
 describe('reference figures', () => {
@@ -54,5 +54,31 @@ describe('drips and the tally', () => {
   })
   it('starts with nothing checked', () => {
     expect(tally(13.2, 1.2, [], 'not-done').verdict).toBe('nothing-checked')
+  })
+})
+
+describe('the toilet verdict', () => {
+  it('says a small toilet leak can account for all of a flow within its 200 gal a day', () => {
+    const t = tally(13.2, 1.2, [], 'colour')
+    expect(verdictText(t, 13.2)).toContain('A small toilet leak can be about 200 gal a day, so the toilet can account for all of it.')
+  })
+  it('does not say the toilet accounts for all of a flow far above 200 gal a day', () => {
+    // 50 gal in 60 min is 1,200 gal a day: six times the cited small toilet leak.
+    const t = tally(1200, 1.2 * 24, [], 'colour')
+    expect(t.verdict).toBe('toilet-likely')
+    expect(t.remainingGalPerDay).toBe(1200)
+    const text = verdictText(t, 1200)!
+    expect(text).not.toContain('can account for all of it')
+    expect(text).toContain('A small toilet leak can be about 200 gal a day, less than the 1,200.0 gal a day here.')
+    expect(text).toContain('run the meter test again after the repair')
+  })
+  it('compares the cited figure with what is left after counted drips', () => {
+    const t = tally(1200, 1.2 * 24, [{ place: 'Tub', dripsPerMinute: 60 }], 'colour')
+    const text = verdictText(t, 1200)!
+    expect(text).toContain(`After the 5.7 gal a day of drips you counted, 1,194.3 gal a day is left.`)
+    expect(text).not.toContain('can account for all of it')
+  })
+  it('stays silent before anything is checked', () => {
+    expect(verdictText(tally(13.2, 1.2, [], 'not-done'), 13.2)).toBeNull()
   })
 })
