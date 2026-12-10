@@ -16,7 +16,10 @@ describe('reference figures', () => {
   })
   it('cite a fetched https page and the date it was read', () => {
     expect(READ_ON).toBe('2026-12-02')
-    for (const f of Object.values(FIGURES)) expect(SOURCES[f.source].url).toMatch(/^https:\/\//)
+    for (const f of Object.values(FIGURES)) {
+      expect(SOURCES[f.source].url).toMatch(/^https:\/\//)
+      expect(f.read).toMatch(/^2026-12-(02|10)$/)
+    }
   })
 })
 

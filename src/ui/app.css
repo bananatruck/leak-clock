@@ -880,6 +880,44 @@ h1 {
   font-size: 0.9375rem;
 }
 
+/* Context */
+
+.context {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  .context {
+    padding: 3rem;
+  }
+}
+
+.context-quote {
+  margin: 0;
+  max-width: 64ch;
+  padding-left: 1rem;
+  border-left: 3px solid var(--accent);
+  display: grid;
+  gap: 0.375rem;
+}
+
+.context-quote blockquote {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.context-quote figcaption,
+.context-note {
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  max-width: 64ch;
+}
+
 /* The tool */
 
 .tool-head {

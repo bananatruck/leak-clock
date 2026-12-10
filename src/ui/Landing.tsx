@@ -3,11 +3,11 @@ import { rankChecks } from '../core/checks.ts'
 import { about, fixed } from '../core/format.ts'
 import { evaluate } from '../core/meterTest.ts'
 import { parseNumber } from '../core/parse.ts'
-import { SOURCES } from '../core/sources.ts'
+import { CONTEXT_FIGURES, CONTEXT_READ_ON, SOURCES, type Figure } from '../core/sources.ts'
 import { workedSum } from '../core/workedSum.ts'
 import { HeroDemo } from './HeroDemo.tsx'
 import { SAMPLE } from './state.ts'
-import { READ_ON_TEXT, Statement, SumTable } from './Tool.tsx'
+import { dateText, READ_ON_TEXT, Statement, SumTable } from './Tool.tsx'
 
 const REPO = 'https://github.com/bananatruck/leak-clock'
 const sampleOutcome = evaluate(SAMPLE)
@@ -106,6 +106,41 @@ export function Facts() {
         <Fact figure="3 sources">Every reference figure is quoted from the EPA, the USGS or WSSC Water, read {READ_ON_TEXT}.</Fact>
         <Fact figure="0 servers">No account and no upload. Your readings stay in this browser.</Fact>
       </ul>
+    </section>
+  )
+}
+
+function ContextQuote({ figure }: { figure: Figure }) {
+  const src = SOURCES[figure.source]
+  return (
+    <figure className="context-quote">
+      <blockquote>“{figure.quote}”</blockquote>
+      <figcaption>
+        <a href={src.url}>
+          {src.publisher}, {src.title}
+        </a>
+        , read {dateText(figure.read)}.
+      </figcaption>
+    </figure>
+  )
+}
+
+/** National figures, shown as context only. Leak Clock does not compute, use or claim them. */
+export function Context() {
+  return (
+    <section className="band" id="context" aria-labelledby="context-heading">
+      <div className="context">
+        <p className="pill pill-quiet">Context, not a result of this app</p>
+        <h2 id="context-heading" className="section-title">
+          Household leaks add up
+        </h2>
+        <ContextQuote figure={CONTEXT_FIGURES.householdLeaks} />
+        <ContextQuote figure={CONTEXT_FIGURES.nationalLeaks} />
+        <p className="context-note">
+          These are the EPA’s figures, quoted as written. Leak Clock does not use them in any calculation and does not claim any of that water as saved. It measures one home’s leak, from that
+          home’s own readings.
+        </p>
+      </div>
     </section>
   )
 }
@@ -270,7 +305,9 @@ export function SiteFooter() {
           </p>
         </div>
         <div>
-          <p className="footer-mark">Sources, read {READ_ON_TEXT}</p>
+          <p className="footer-mark">
+            Sources, read {READ_ON_TEXT} and {dateText(CONTEXT_READ_ON)}
+          </p>
           <ul className="sources">
             {Object.values(SOURCES).map((s) => (
               <li key={s.id}>

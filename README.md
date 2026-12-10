@@ -41,7 +41,8 @@ The figure for any real home is the one that person's own readings produce.
 
 ## Reference figures and where they come from
 
-Every figure below was read on 2026-12-02 from the page named, is quoted word for word in `src/core/sources.ts`, and is shown in the app next to the place it is used, with a link and the date read.
+Every figure below is quoted word for word in `src/core/sources.ts` with the date it was read from the page named, and is shown in the app next to the place it is used, with a link and that date.
+The reference figures used by the arithmetic were read on 2026-12-02.
 
 | Figure as quoted | Used for | Source, read 2026-12-02 |
 |---|---|---|
@@ -51,6 +52,16 @@ Every figure below was read on 2026-12-02 from the page named, is quoted word fo
 | "A showerhead leaking at 10 drips per minute wastes more than 500 gallons per year." | showerhead reference: 500 ÷ 365 = 1.4 gal a day | same EPA page |
 | "A small toilet leak can waste about 200 gallons each day." | toilet reference: 200 gal a day | WSSC Water, Leaks, https://www.wsscwater.com/leaks |
 | "One gallon = 15,140 drips" (the page assumes a drip of 1/4 millilitre and says a drip has no scientific definition) | turning your drip count into gallons | USGS Water Science School, Drip calculator, https://water.usgs.gov/edu/activity-drip.html |
+
+### Context figures (not used in any calculation)
+
+The landing page shows two national figures in one block labelled as context, with the link and the date read.
+They are never used in the arithmetic (a test checks that no module in `src/core` other than `sources.ts` refers to them) and are never presented as savings Leak Clock achieves.
+
+| Figure as quoted | Source, read 2026-12-10 |
+|---|---|
+| "The average household's leaks can account for more than 9,300 gallons of water wasted every year and nine percent of homes have leaks that waste 50 gallons or more per day." | U.S. EPA WaterSense, Fix a Leak Week, https://www.epa.gov/watersense/fix-leak-week |
+| "Household leaks can waste nearly 1 trillion gallons of water annually nationwide" | same EPA page |
 
 Unit conversions are definitions, not sourced figures: 1 US gallon is 231 cubic inches (so 1 cubic foot is 7.4805 gallons), and 1 US gallon is 3.785411784 litres (so 1 cubic metre is 264.17 gallons).
 

@@ -1,4 +1,4 @@
-import { CtaBand, Facts, Hero, HowItWorks, Limits, Proofs, SiteFooter, SiteHeader, WorkedExample } from './Landing.tsx'
+import { Context, CtaBand, Facts, Hero, HowItWorks, Limits, Proofs, SiteFooter, SiteHeader, WorkedExample } from './Landing.tsx'
 import { Tool } from './Tool.tsx'
 
 export function App() {
@@ -11,6 +11,7 @@ export function App() {
       <main>
         <Hero />
         <Facts />
+        <Context />
         <HowItWorks />
         <Proofs />
         <WorkedExample />

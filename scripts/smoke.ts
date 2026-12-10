@@ -58,6 +58,12 @@ async function scenario(browser: Browser, url: string, width: number, height: nu
   const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls)
   check(cls < 0.05, `${width}px: cumulative layout shift while loading and looping is ${cls.toFixed(4)}`)
   await shot(page, `landing-${width}`, true)
+  const context = page.locator('#context')
+  check(
+    (await context.locator('.pill').innerText()) === 'Context, not a result of this app' && (await context.locator('figure a').count()) === 2,
+    `${width}px: the national figures sit in one block labelled as context, each with its link`,
+  )
+  await context.screenshot({ path: join(outDir, `context-${width}.png`) })
 
   // Skip link first in tab order, then into the app.
   await page.reload()

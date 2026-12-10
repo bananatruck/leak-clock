@@ -12,7 +12,12 @@ import { elapsedMinutes, load, reduce, STORAGE_KEY, type Action, type State } fr
 import { Stepper } from './Stepper.tsx'
 import { YearlyFigure } from './YearlyFigure.tsx'
 
-export const READ_ON_TEXT = new Date(`${READ_ON}T12:00:00Z`).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+/** A YYYY-MM-DD date as "December 2, 2026". */
+export function dateText(iso: string): string {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
+
+export const READ_ON_TEXT = dateText(READ_ON)
 
 function readStorage(): string | null {
   try {
@@ -377,7 +382,7 @@ export function Quote({ figure }: { figure: Figure }) {
   const src = SOURCES[figure.source]
   return (
     <span className="quote">
-      “{figure.quote}” <a href={src.url}>{src.publisher.split(',')[0]}</a>, read {READ_ON_TEXT}.
+      “{figure.quote}” <a href={src.url}>{src.publisher.split(',')[0]}</a>, read {dateText(figure.read)}.
     </span>
   )
 }
